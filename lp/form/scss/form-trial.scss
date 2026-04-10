@@ -1,0 +1,517 @@
+// コンパイル: sass scss/form-trial.scss css/form-trial.css（lp/form から実行）
+@use "variables" as *;
+
+$lp-trial-navy: #0468be;
+$lp-trial-navy-deep: #02345f;
+$lp-trial-accent: #ea6f00;
+$lp-trial-text: #333;
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body.lp-trial-digital-bg {
+  background-color: $lp-trial-bg;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: $font-sans-trial;
+  -webkit-font-smoothing: antialiased;
+}
+
+// 無料トライアル LP 専用（g-header-form-trial.html）：ヘッダー横の電話を出さずドロワー内のみ
+// 共通 form/style.css の .header-cta はヘッダー横バッジ用のため、ナビ内 li はここで上書き
+@media screen and (max-width: 1120px) {
+  body.lp-trial-digital-bg .openbtn {
+    margin: 0 20px 0 auto;
+  }
+
+  // display は付けない（.sp-show / .pc-show の表示切り替えを壊して電話 li が二重になるため）
+  body.lp-trial-digital-bg .header-navi li.header-cta {
+    height: auto;
+    line-height: inherit;
+    color: #fff;
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  // 共通 form/style.css 末尾の .header-cta { display:flex } が .pc-show より強く、PC用電話 li も表示される → 二重になる
+  body.lp-trial-digital-bg .header-navi li.header-cta.pc-show {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  body.lp-trial-digital-bg .header-navi .header-cta {
+    height: auto;
+    line-height: 1.5;
+    border-radius: 0;
+    margin: 0;
+    font-size: 1.4rem;
+    position: static;
+  }
+
+  // 共通 form/style.css の「768px以下 .header-cta」が li にも当たり、閉じたメニューでも帯に電話が残るのを防ぐ
+  body.lp-trial-digital-bg .header-navi:not(.panelactive) .header-cta.sp-show {
+    display: none !important;
+  }
+
+  body.lp-trial-digital-bg .header-navi.panelactive .header-cta.sp-show {
+    display: list-item !important;
+  }
+}
+
+// 共通 style.css の 428px 向け .header-cta（ヘッダー横バッジ）が li にも当たらないよう打ち消し
+@media screen and (max-width: 428px) {
+  body.lp-trial-digital-bg .header-navi .header-cta {
+    padding: 0;
+  }
+
+  body.lp-trial-digital-bg .header-navi .header-cta::before {
+    content: none;
+    display: none;
+    padding: 0;
+  }
+}
+
+// この LP のみ：共通 /form/style.css の「1120px 以下でハンバーガー」に上書きし、768px〜1120px は横並びナビを維持（767px 以下は共通のままハンバーガー）
+@media screen and (min-width: 768px) and (max-width: 1120px) {
+  body.lp-trial-digital-bg {
+    .openbtn {
+      display: none !important;
+    }
+
+    .sp-show {
+      display: none !important;
+    }
+
+    .pc-show {
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    // 上記「max-width:1120 で pc 電話を none」より後に書き、768〜1120 のみ PC 用電話を再表示
+    .header-navi li.header-cta.pc-show {
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    .header-navi {
+      position: static !important;
+      z-index: auto !important;
+      top: auto !important;
+      left: auto !important;
+      width: auto !important;
+      height: auto !important;
+      background: transparent !important;
+      transition: none !important;
+      text-align: inherit !important;
+    }
+
+    .header-navi.panelactive {
+      top: auto !important;
+    }
+
+    .header-navi ul {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      position: static !important;
+      top: auto !important;
+      left: auto !important;
+      transform: none !important;
+      margin: 0 !important;
+    }
+
+    .header-navi ul li + * {
+      margin-top: 0 !important;
+    }
+
+    .header-navi .header-sub-navi {
+      display: flex !important;
+    }
+
+    .header-sub-navi {
+      display: flex !important;
+      width: 100% !important;
+      justify-content: flex-end !important;
+      margin-top: 10px !important;
+    }
+
+    .header-navi li,
+    .header-sub-navi li {
+      font-size: inherit !important;
+    }
+  }
+}
+
+/* 親側のラッパが高さ制限/スクロールを持っているケースへの保険 */
+.p-subpage-cont,
+.p-subpage-cont--bottom,
+.p-contact-info,
+.p-contact-info__form {
+  overflow: visible !important;
+  max-height: none !important;
+  height: auto !important;
+}
+
+.lp-trial {
+  position: relative;
+  padding-bottom: 48px;
+  font-family: $font-sans-trial;
+
+  // 装飾（下方向のデジタルアーク）：白レイヤーを PNG の輝度でマスク
+  // ※ mix-blend-mode / isolation は Chrome で iframe・白枠の表示が崩れることがあるため使わない
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: min(78vh, 920px);
+    pointer-events: none;
+    z-index: 0;
+    background-color: rgba(255, 255, 255, 0.42);
+    -webkit-mask-image: url($lp-trial-hero-img);
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center bottom;
+    -webkit-mask-size: cover;
+    -webkit-mask-mode: luminance;
+    mask-image: url($lp-trial-hero-img);
+    mask-repeat: no-repeat;
+    mask-position: center bottom;
+    mask-size: cover;
+    mask-mode: luminance;
+    transform: translateZ(0);
+  }
+}
+
+// Safari のみ：マスクが効かないため PNG を直置きするが、画像の黒領域が透けて画面全体が暗く／黒く見える。
+// Chrome 用には使わない mix-blend-mode: screen でベース色（body）と明るく合成する（iframe には当たらない）。
+html.is-safari-bg-fallback .lp-trial::before {
+  background-color: transparent;
+  -webkit-mask: none;
+  mask: none;
+  background-image: url($lp-trial-hero-img);
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: cover;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+
+.lp-trial__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 24px 48px;
+  box-sizing: border-box;
+}
+
+/* ----- Hero ----- */
+.lp-trial-hero {
+  text-align: center;
+  padding: 24px 0 40px;
+}
+
+// h1 と吹き出しを同じ幅に（見出しの幅に合わせてバッジを stretch）
+.lp-trial-hero__heading {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.lp-trial-hero__title {
+  margin: 0 0 20px;
+  font-size: clamp(3rem, 6vw, 5.1rem);
+  font-weight: 900;
+  line-height: 1.3;
+  color: rgb(2, 52, 95);
+}
+
+// 見出し「無料」に傍点（横組み・上）
+.lp-trial-hero__emphasis {
+  -webkit-text-emphasis: filled dot rgb(2, 52, 95);
+  text-emphasis: filled dot rgb(2, 52, 95);
+  -webkit-text-emphasis-position: over;
+  text-emphasis-position: over;
+}
+
+$lp-trial-bubble: rgb(2, 52, 95);
+
+.lp-trial-hero__badge {
+  display: block;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 28px;
+  padding: 10px 28px 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #fff;
+  background-color: $lp-trial-bubble;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 1.6rem;
+
+  // 下向きのしっぽ（吹き出し）
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 10px 9px 0 9px;
+    border-color: $lp-trial-bubble transparent transparent transparent;
+  }
+}
+
+.lp-trial-hero__lead {
+  margin: 0;
+  /* 共通 body の p,li（1.4rem）に揃える（1rem は 62.5% 基準で約10pxになり過小になる） */
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.8;
+  color: $lp-trial-text;
+}
+
+.lp-trial-hero__lead + .lp-trial-hero__lead {
+  margin-top: 0.35em;
+}
+
+/* ----- 2カラム ----- */
+.lp-trial-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+@media (max-width: $bp-trial-form) {
+  .lp-trial-columns {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+/* ----- 左：ベネフィット ----- */
+.lp-trial-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+// 下の .lp-trial-benefits__img と同じ $lp-trial-benefits-align（中央揃え）
+.lp-trial-benefits__list {
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: min(100%, $lp-trial-benefits-align);
+  box-sizing: border-box;
+}
+
+.lp-trial-benefits__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.45;
+  color: rgb(2, 52, 95);
+}
+
+/* アセット: lp/img/icon-trial-checkbox.png（チェックが枠からはみ出すデザインのため余白確保） */
+/* 太字日本語と27px箱の視覚中心がずれるためわずかに下げる */
+.lp-trial-benefits__icon {
+  flex-shrink: 0;
+  align-self: center;
+  display: block;
+  width: 27px;
+  height: 27px;
+  margin: 0 4px 0 0;
+  object-fit: contain;
+  object-position: center;
+  transform: translateY(0.1em);
+}
+
+.lp-trial-benefits__em {
+  font-style: normal;
+  font-weight: 800;
+  color:#f15a24;
+}
+
+// 下線は border ではなく ::after（border が行ボックスを太らせアイコン中央とずれるのを防ぐ）
+.lp-trial-benefits__text {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: #fff;
+  }
+}
+
+// SP：2列×3行グリッド（5項目は2+2+1、下段1件は左列幅で左寄せ）
+@media (max-width: $bp-trial-sp) {
+  .lp-trial-benefits__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+  }
+
+  .lp-trial-benefits__item:nth-child(5) {
+    grid-column: 1 / -1;
+    width: calc((100% - 8px) / 2);
+    max-width: 100%;
+    justify-self: start;
+  }
+
+  .lp-trial-benefits__item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 0;
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+
+  .lp-trial-benefits__icon {
+    align-self: center;
+    margin: 0;
+    transform: translateY(0.08em);
+  }
+
+  .lp-trial-benefits__text {
+    min-width: 0;
+    width: auto;
+    text-align: left;
+  }
+}
+
+.lp-trial-benefits__figure {
+  margin: 0;
+}
+
+.lp-trial-benefits__img {
+  display: block;
+  width: 100%;
+  max-width: min(100%, $lp-trial-benefits-align);
+  height: auto;
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+/* ----- 右：フォーム枠 ----- */
+.lp-trial-formbox {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 20px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  min-width: 0;
+}
+
+.lp-trial-formbox iframe {
+  display: block;
+  width: 100%;
+  vertical-align: top;
+}
+
+/* ----- 下部注記 ----- */
+.lp-trial-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid #fff;
+}
+
+.lp-trial-note__text {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.8;
+  color: $lp-trial-text;
+  text-align: left;
+}
+
+.lp-trial-note__text p {
+  margin: 0;
+  font-weight: 800;
+}
+
+.lp-trial-note__text p:nth-child(2) {
+  padding-bottom: 0.75em;
+}
+
+.lp-trial-note__privacy {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.lp-trial-note__privacy img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: $bp-trial-sp) {
+  .lp-trial-note {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 20px;
+  }
+
+  .lp-trial-note__text {
+    flex: none;
+    width: 100%;
+    text-align: center;
+  }
+
+  .lp-trial-note__text p {
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1.75;
+  }
+
+  .lp-trial-note__privacy {
+    flex: none;
+  }
+}
